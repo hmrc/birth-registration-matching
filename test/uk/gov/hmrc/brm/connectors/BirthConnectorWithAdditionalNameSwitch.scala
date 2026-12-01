@@ -49,6 +49,12 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = groConnector.getChildDetails(payload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+        server.verify(
+          postRequestedFor(urlEqualTo(groDetailsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$FORNAMES", equalTo("Adam test")))
+            .withRequestBody(matchingJsonPath(s"$$.$LASTNAME", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$DATE_OF_BIRTH", equalTo("2009-07-01")))
+        )
       }
 
       "pass additionalNames to gro in proper format" in {
@@ -65,6 +71,12 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = groConnector.getChildDetails(payload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+        server.verify(
+          postRequestedFor(urlEqualTo(groDetailsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$FORNAMES", equalTo("Adam test")))
+            .withRequestBody(matchingJsonPath(s"$$.$LASTNAME", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$DATE_OF_BIRTH", equalTo("2009-07-01")))
+        )
       }
 
       "pass additionalNames to gro in proper format when multiple additional names are present" in {
@@ -82,6 +94,12 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = groConnector.getChildDetails(payload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+        server.verify(
+          postRequestedFor(urlEqualTo(groDetailsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$FORNAMES", equalTo("Adam test david")))
+            .withRequestBody(matchingJsonPath(s"$$.$LASTNAME", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$DATE_OF_BIRTH", equalTo("2009-07-01")))
+        )
       }
 
       "pass only firstName when additionalNames value is empty" in {
@@ -98,6 +116,13 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = groConnector.getChildDetails(payload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+
+        server.verify(
+          postRequestedFor(urlEqualTo(groDetailsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$FORNAMES", equalTo("Adam")))
+            .withRequestBody(matchingJsonPath(s"$$.$LASTNAME", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$DATE_OF_BIRTH", equalTo("2009-07-01")))
+        )
       }
     }
   }
@@ -121,6 +146,12 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = nrsConnector.getChildDetails(requestWithAdditionalName).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_FIRSTNAME_PATH", equalTo("Adam test")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_LASTNAME_PATH", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_DATEOFBIRTH_PATH", equalTo("2009-11-12")))
+        )
       }
 
       "pass additionalNames to nrs in proper format" in {
@@ -138,6 +169,13 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = nrsConnector.getChildDetails(requestWithAdditionalName).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_FIRSTNAME_PATH", equalTo("Adam test")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_LASTNAME_PATH", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_DATEOFBIRTH_PATH", equalTo("2009-11-12")))
+        )
       }
 
       "pass additionalNames to nrs in proper format when multiple additional names are present" in {
@@ -155,6 +193,13 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = nrsConnector.getChildDetails(payload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_FIRSTNAME_PATH", equalTo("Adam test david")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_LASTNAME_PATH", equalTo("SMITH")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_DATEOFBIRTH_PATH", equalTo("2009-07-01")))
+        )
       }
 
       "pass only firstName when additionalNames value is empty" in {
@@ -172,6 +217,13 @@ class BirthConnectorWithAdditionalNameSwitch extends WireMockHelperTrait {
 
         val result = nrsConnector.getChildDetails(requestWithoutAdditionalName).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, OK.intValue)
+
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_FIRSTNAME_PATH", equalTo("ANTHONY")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_LASTNAME_PATH", equalTo("ANDREWS")))
+            .withRequestBody(matchingJsonPath(s"$$.$JSON_DATEOFBIRTH_PATH", equalTo("2016-11-08")))
+        )
       }
     }
 

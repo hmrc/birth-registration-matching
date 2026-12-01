@@ -34,9 +34,8 @@ trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
     super.beforeEach()
   }
 
-  override def afterAll(): Unit = {
-    super.afterAll()
-    server.stop()
-  }
+  override protected def afterAll(): Unit =
+    try super.afterAll()
+    finally server.stop()
 
 }

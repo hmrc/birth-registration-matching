@@ -37,31 +37,50 @@ class BirthConnectorSpec extends WireMockHelperTrait {
       server.stubFor(post(urlEqualTo(groReferenceUrl)).willReturn(okJson(groJsonResponseObject.toString())))
       val result = groConnector.getReference(payload).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.OK)
-      server.verify(postRequestedFor(urlEqualTo(groReferenceUrl)))
+      server.verify(
+        postRequestedFor(urlEqualTo(groReferenceUrl))
+          .withRequestBody(matchingJsonPath("$.reference", equalTo("500035710")))
+      )
     }
 
     "getReference returns http 500 when GRO is offline" in {
       server.stubFor(post(urlEqualTo(groReferenceUrl)).willReturn(aResponse().withStatus(Status.INTERNAL_SERVER_ERROR)))
       val result = groConnector.getReference(payload).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.INTERNAL_SERVER_ERROR)
+      server.verify(
+        postRequestedFor(urlEqualTo(groReferenceUrl))
+          .withRequestBody(matchingJsonPath("$.reference", equalTo("500035710")))
+      )
     }
 
     "getReference returns http 400 for BadRequest" in {
       server.stubFor(post(urlEqualTo(groReferenceUrl)).willReturn(aResponse().withStatus(Status.BAD_REQUEST)))
       val result = groConnector.getReference(payload).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.BAD_REQUEST)
+      server.verify(
+        postRequestedFor(urlEqualTo(groReferenceUrl))
+          .withRequestBody(matchingJsonPath("$.reference", equalTo("500035710")))
+      )
     }
 
     "getReference returns http 404 when GRO has not found data" in {
       server.stubFor(post(urlEqualTo(groReferenceUrl)).willReturn(aResponse().withStatus(Status.NOT_FOUND)))
       val result = groConnector.getReference(payload).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.NOT_FOUND)
+      server.verify(
+        postRequestedFor(urlEqualTo(groReferenceUrl))
+          .withRequestBody(matchingJsonPath("$.reference", equalTo("500035710")))
+      )
     }
 
     "getChildDetails returns json response" in {
       server.stubFor(post(urlEqualTo(groDetailsUrl)).willReturn(okJson(groJsonResponseObject.toString())))
       val result = groConnector.getChildDetails(payloadNoReference).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.OK)
+      server.verify(
+        postRequestedFor(urlEqualTo(groDetailsUrl))
+          .withRequestBody(matchingJsonPath("$.forenames"))
+      )
     }
 
     "getChildDetails call should not pass additional name to gro." in {
@@ -87,18 +106,30 @@ class BirthConnectorSpec extends WireMockHelperTrait {
       server.stubFor(post(urlEqualTo(groDetailsUrl)).willReturn(aResponse().withStatus(Status.INTERNAL_SERVER_ERROR)))
       val result = groConnector.getChildDetails(payloadNoReference).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.INTERNAL_SERVER_ERROR)
+      server.verify(
+        postRequestedFor(urlEqualTo(groDetailsUrl))
+          .withRequestBody(matchingJsonPath("$.forenames"))
+      )
     }
 
     "getChildDetails returns http 400 for BadRequest" in {
       server.stubFor(post(urlEqualTo(groDetailsUrl)).willReturn(aResponse().withStatus(Status.BAD_REQUEST)))
       val result = groConnector.getChildDetails(payloadNoReference).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.BAD_REQUEST)
+      server.verify(
+        postRequestedFor(urlEqualTo(groDetailsUrl))
+          .withRequestBody(matchingJsonPath("$.forenames"))
+      )
     }
 
     "getChildDetails returns http 404 when GRO has not found data" in {
       server.stubFor(post(urlEqualTo(groDetailsUrl)).willReturn(aResponse().withStatus(Status.NOT_FOUND)))
       val result = groConnector.getChildDetails(payloadNoReference).futureValue(Timeout(Span(3, Seconds)))
       checkResponse(result, Status.NOT_FOUND)
+      server.verify(
+        postRequestedFor(urlEqualTo(groDetailsUrl))
+          .withRequestBody(matchingJsonPath("$.forenames"))
+      )
     }
 
     "NRSConnector" should {
@@ -107,30 +138,60 @@ class BirthConnectorSpec extends WireMockHelperTrait {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(okJson(nrsJsonResponseObject.toString())))
         val result = nrsConnector.getReference(nrsRequestPayload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.OK)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getReference returns 403 forbidden response when record was not found." in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.FORBIDDEN)))
         val result = nrsConnector.getReference(nrsRequestPayload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.FORBIDDEN)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getReference returns 503 when NRS is down." in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.SERVICE_UNAVAILABLE)))
         val result = nrsConnector.getReference(nrsRequestPayload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.SERVICE_UNAVAILABLE)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getReference returns http 500 when DES is offline" in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.INTERNAL_SERVER_ERROR)))
         val result = nrsConnector.getReference(nrsRequestPayload).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.INTERNAL_SERVER_ERROR)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getChildDetails returns json response" in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(okJson(nrsJsonResponseObject.toString())))
         val result = nrsConnector.getChildDetails(nrsRequestPayloadWithoutBrn).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.OK)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getChildDetails call should not pass additional name to nrs." in {
@@ -148,24 +209,48 @@ class BirthConnectorSpec extends WireMockHelperTrait {
 
         val result = nrsConnector.getChildDetails(requestWithAdditionalName).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.OK)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getChildDetails returns 403 forbidden response when record was not found." in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.FORBIDDEN)))
         val result = nrsConnector.getChildDetails(nrsRequestPayloadWithoutBrn).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.FORBIDDEN)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getChildDetails returns 503 (SERVICE_UNAVAILABLE) when NRS is down." in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.SERVICE_UNAVAILABLE)))
         val result = nrsConnector.getChildDetails(nrsRequestPayloadWithoutBrn).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.SERVICE_UNAVAILABLE)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
       "getChildDetails returns http 500 when DES is offline" in {
         server.stubFor(post(urlEqualTo(nrsUrl)).willReturn(aResponse().withStatus(Status.INTERNAL_SERVER_ERROR)))
         val result = nrsConnector.getChildDetails(nrsRequestPayloadWithoutBrn).futureValue(Timeout(Span(3, Seconds)))
         checkResponse(result, Status.INTERNAL_SERVER_ERROR)
+        server.verify(
+          postRequestedFor(urlEqualTo(nrsUrl))
+            .withRequestBody(matchingJsonPath("$.firstName"))
+            .withRequestBody(matchingJsonPath("$.lastName"))
+            .withRequestBody(matchingJsonPath("$.dateOfBirth"))
+        )
       }
 
     }
