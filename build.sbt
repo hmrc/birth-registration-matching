@@ -1,4 +1,4 @@
-ThisBuild / scalaVersion := "3.3.8"
+ThisBuild / scalaVersion := "3.3.9"
 ThisBuild / majorVersion := 3
 
 lazy val microservice = Project("birth-registration-matching", file("."))
